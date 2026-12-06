@@ -54,8 +54,7 @@ public sealed class GroupOrderConfiguration : IEntityTypeConfiguration<GroupOrde
 
         builder.HasOne(d => d.Group).WithMany().HasForeignKey(d => d.GroupId).OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(d => d.GroupSize).WithMany().HasForeignKey(d => d.GroupSizeId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(d => d.GroupSize).WithMany().HasForeignKey(d => d.GroupSizeId).OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(d => d.StudentStatus).WithMany().HasForeignKey(d => d.StudentStatusId)
             .OnDelete(DeleteBehavior.Restrict);
