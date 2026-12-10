@@ -53,6 +53,7 @@ public sealed class MimosiGeDbContext : CarcassDbContext, IMimosiGeDbContext
     public DbSet<Group> Groups { get; set; }
     public DbSet<GroupByStudent> GroupsByStudents { get; set; }
     public DbSet<GroupByTeacher> GroupsByTeachers { get; set; }
+    public DbSet<Holiday> Holidays { get; set; }
     public DbSet<Human> Humans { get; set; }
     public DbSet<LessonStatus> LessonStatuses { get; set; }
     public DbSet<Lesson> Lessons { get; set; }
@@ -64,8 +65,11 @@ public sealed class MimosiGeDbContext : CarcassDbContext, IMimosiGeDbContext
     public DbSet<RsCountry> RsCountries { get; set; }
     public DbSet<RsQuoteType> RsQuoteTypes { get; set; }
     public DbSet<SalaryHeader> SalaryHeaders { get; set; }
+    public DbSet<SalaryHeaderOrder> SalaryHeaderOrders { get; set; }
     public DbSet<SalaryLine> SalaryLines { get; set; }
     public DbSet<SalaryLineDetail> SalaryLinesDetails { get; set; }
+    public DbSet<SalaryOrderNumber> SalaryOrderNumbers { get; set; }
+    public DbSet<SalaryOrder> SalaryOrders { get; set; }
     public DbSet<SalaryPartType> SalaryPartTypes { get; set; }
     public DbSet<SalaryPart> SalaryParts { get; set; }
     public DbSet<StudentContractDetail> StudentContractDetails { get; set; }

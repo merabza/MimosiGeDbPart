@@ -18,15 +18,15 @@ public sealed class MimosiGeDbContextModelTests
         "Server=(local);Database=MimosiGeModelTests;Integrated Security=true;TrustServerCertificate=true";
 
     //SCHEMA_MAPPING.md §2.3; BankTransactions და StudentPayers Access-ში არ იყო (TBC_INTEGRATION.md, D164, D169),
-    //არც ბრძანებების ცხრილები GroupOrder* (GROUP_ORDERS.md §6)
+    //არც ბრძანებების ცხრილები GroupOrder* (GROUP_ORDERS.md §6), არც ხელფასის ბრძანებები და არასამუშაო დღეები (D223–D230)
     private static readonly string[] MimosiTableNames =
     [
         "AcademicYears", "BankAccounts", "BankTransactions", "Courses", "CrmAnswerTypes", "CrmCalls", "CrmCallTypes", "ErrorLogTexts",
         "GeoMonths", "GroupDayTimePlaces", "GroupOrderDayTimePlaces", "GroupOrderNumbers", "GroupOrders", "GroupOrdersMode",
-        "GroupOrderStudents", "GroupOrderTeachers", "Groups", "GroupsByStudents", "GroupsByTeachers", "GroupSizes", "Humans",
-        "Lessons", "LessonsByStudents", "LessonsCheckCreateErrorLogs", "LessonStartTimes", "LessonStatuses",
-        "OperationMonths", "Payments", "Rooms", "RsCountries", "RsQuoteTypes", "SalaryHeaders", "SalaryLines",
-        "SalaryLinesDetails", "SalaryParts", "SalaryPartTypes",
+        "GroupOrderStudents", "GroupOrderTeachers", "Groups", "GroupsByStudents", "GroupsByTeachers", "GroupSizes", "Holidays",
+        "Humans", "Lessons", "LessonsByStudents", "LessonsCheckCreateErrorLogs", "LessonStartTimes", "LessonStatuses",
+        "OperationMonths", "Payments", "Rooms", "RsCountries", "RsQuoteTypes", "SalaryHeaderOrders", "SalaryHeaders",
+        "SalaryLines", "SalaryLinesDetails", "SalaryOrderNumbers", "SalaryOrders", "SalaryParts", "SalaryPartTypes",
         "StudentContractDetails", "StudentContracts", "StudentPayers", "StudentStatuses", "TeacherContracts", "TeacherSalarySchemes",
         "WeekDays", "WorkHourGroups", "WorkHours"
     ];
@@ -369,6 +369,91 @@ public sealed class MimosiGeDbContextModelTests
 
         // Assert
         Assert.Equal(ValueGenerated.Never, key.ValueGenerated);
+    }
+
+    //ხელფასის ბრძანების ნომერი არასოდეს მეორდება (D226)
+    [Fact]
+    public void SalaryOrderNumber_Always_IsUnique()
+    {
+        // Arrange
+        IModel model = CreateDesignTimeModel();
+
+        // Act
+        IIndex index = model.FindEntityType(typeof(SalaryOrder))!.GetIndexes().Single(i =>
+            string.Join(",", i.Properties.Select(p => p.Name)) ==
+            $"{nameof(SalaryOrder.NumberYear)},{nameof(SalaryOrder.Number)}");
+
+        // Assert
+        Assert.True(index.IsUnique);
+        Assert.Null(index.GetFilter());
+    }
+
+    //ერთდროული შენახვისას ხელფასის ბრძანებების მთვლელი ერთ ნომერს ორჯერ არ გასცემს; ნომრის წელს პროგრამა წერს
+    [Fact]
+    public void SalaryOrderNumbers_Always_HaveApplicationKeyAndConcurrencyToken()
+    {
+        // Arrange
+        IModel model = CreateDesignTimeModel();
+
+        // Act
+        IEntityType numbers = model.FindEntityType(typeof(SalaryOrderNumber))!;
+
+        // Assert
+        Assert.Equal(ValueGenerated.Never, numbers.FindPrimaryKey()!.Properties.Single().ValueGenerated);
+        Assert.True(numbers.FindProperty(nameof(SalaryOrderNumber.LastNumber))!.IsConcurrencyToken);
+    }
+
+    //ერთ დანიშვნას ერთი მოხსნა აქვს, დანიშვნა კი მოხსნაზე ადრე არ იშლება (D223)
+    [Fact]
+    public void SalaryOrderRemovalLink_Always_IsOptionalRestrictAndUnique()
+    {
+        // Arrange
+        IModel model = CreateDesignTimeModel();
+        IEntityType order = model.FindEntityType(typeof(SalaryOrder))!;
+
+        // Act
+        IForeignKey link = order.GetForeignKeys().Single(fk =>
+            fk.Properties.Count == 1 && fk.Properties[0].Name == nameof(SalaryOrder.AssignmentOrderId));
+        IIndex index = order.GetIndexes().Single(i =>
+            i.Properties.Count == 1 && i.Properties[0].Name == nameof(SalaryOrder.AssignmentOrderId));
+
+        // Assert
+        Assert.False(link.IsRequired);
+        Assert.True(link.IsUnique);
+        Assert.Equal(DeleteBehavior.Restrict, link.DeleteBehavior);
+        Assert.True(index.IsUnique);
+        Assert.Equal($"[{nameof(SalaryOrder.AssignmentOrderId)}] IS NOT NULL", index.GetFilter());
+    }
+
+    //ხელით შეტანილ მდგენელს ბრძანება არ აქვს; ბრძანება თავის მდგენელებზე ადრე არ იშლება (D227)
+    [Fact]
+    public void SalaryPartOrderLink_Always_IsOptionalAndRestrict()
+    {
+        // Arrange
+        IModel model = CreateDesignTimeModel();
+
+        // Act
+        IForeignKey link = model.FindEntityType(typeof(SalaryPart))!.GetForeignKeys().Single(fk =>
+            fk.Properties.Count == 1 && fk.Properties[0].Name == nameof(SalaryPart.SalaryOrderId));
+
+        // Assert
+        Assert.False(link.IsRequired);
+        Assert.Equal(DeleteBehavior.Restrict, link.DeleteBehavior);
+    }
+
+    //უწყისისა და ბრძანების კავშირი გამოთვლილია და ორივე მხრიდან კასკადით იშლება (D230)
+    [Fact]
+    public void SalaryHeaderOrderForeignKeys_Always_Cascade()
+    {
+        // Arrange
+        IModel model = CreateDesignTimeModel();
+
+        // Act
+        IForeignKey[] foreignKeys = [.. model.FindEntityType(typeof(SalaryHeaderOrder))!.GetForeignKeys()];
+
+        // Assert
+        Assert.Equal(2, foreignKeys.Length);
+        Assert.All(foreignKeys, fk => Assert.Equal(DeleteBehavior.Cascade, fk.DeleteBehavior));
     }
 
     //sourceTable-იდან კასკადური გზებით ყოველი ცხრილი მაქსიმუმ ერთხელ მიიღწევა, sourceTable კი არცერთხელ (წრე)
