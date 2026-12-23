@@ -9,7 +9,7 @@ public sealed class HolidayConfiguration : IEntityTypeConfiguration<Holiday>
     public void Configure(EntityTypeBuilder<Holiday> builder)
     {
         builder.ToTable("Holidays",
-            t => t.HasComment("არასამუშაო დღეები კვირის გარდა (ხელფასის სამუშაო დღეების დასათვლელად)"));
+            t => t.HasComment("არასამუშაო დღეები, ოფიციალური და ცენტრის (ხელფასის სამუშაო დღეების დასათვლელად)"));
         builder.HasKey(e => e.Id);
 
         builder.Property(e => e.Id).HasComment("იდენტიფიკატორი");
@@ -20,5 +20,10 @@ public sealed class HolidayConfiguration : IEntityTypeConfiguration<Holiday>
             .HasComment("ყოველწლიური: ყოველ წელს თარიღის დღესა და თვეზე მეორდება");
         builder.Property(e => e.ValidTo)
             .HasComment("ყოველწლიურის მოქმედების დასასრული (ჩათვლით); ცარიელი: მუდმივად მოქმედებს");
+        builder.Property(e => e.IsOfficial).HasDefaultValue(false)
+            .HasComment("ოფიციალური დასვენება (შრომის კოდექსის უქმე დღე)");
+        //ნიშნის შემოღებამდე შეტანილი დღეები ცენტრის დასვენებაა, ამიტომ ნაგულისხმევი true-ა
+        builder.Property(e => e.IsOwn).HasDefaultValue(true)
+            .HasComment("ცენტრის დასვენება: ხელფასის სამუშაო დღეებს მხოლოდ ასეთი დღე აკლდება");
     }
 }

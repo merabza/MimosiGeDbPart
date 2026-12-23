@@ -18,7 +18,8 @@ public sealed class MimosiGeDbContextModelTests
         "Server=(local);Database=MimosiGeModelTests;Integrated Security=true;TrustServerCertificate=true";
 
     //SCHEMA_MAPPING.md §2.3; BankTransactions და StudentPayers Access-ში არ იყო (TBC_INTEGRATION.md, D164, D169),
-    //არც ბრძანებების ცხრილები GroupOrder* (GROUP_ORDERS.md §6), არც ხელფასის ბრძანებები და არასამუშაო დღეები (D223–D230)
+    //არც ბრძანებების ცხრილები GroupOrder* (GROUP_ORDERS.md §6), არც ხელფასის ბრძანებები და არასამუშაო დღეები (D223–D230),
+    //არც კვირის დღეების ბრძანებები (AppMimosiGe#16)
     private static readonly string[] MimosiTableNames =
     [
         "AcademicYears", "BankAccounts", "BankTransactions", "Courses", "CrmAnswerTypes", "CrmCalls", "CrmCallTypes", "ErrorLogTexts",
@@ -28,7 +29,7 @@ public sealed class MimosiGeDbContextModelTests
         "OperationMonths", "Payments", "Rooms", "RsCountries", "RsQuoteTypes", "SalaryHeaderOrders", "SalaryHeaders",
         "SalaryLines", "SalaryLinesDetails", "SalaryOrderNumbers", "SalaryOrders", "SalaryParts", "SalaryPartTypes",
         "StudentContractDetails", "StudentContracts", "StudentPayers", "StudentStatuses", "TeacherContracts", "TeacherSalarySchemes",
-        "WeekDays", "WorkHourGroups", "WorkHours"
+        "WeekDays", "WeekDaysOrderDays", "WeekDaysOrderNumbers", "WeekDaysOrders", "WorkHourGroups", "WorkHours"
     ];
 
     private static readonly string[] CarcassTableNames =
@@ -454,6 +455,71 @@ public sealed class MimosiGeDbContextModelTests
         // Assert
         Assert.Equal(2, foreignKeys.Length);
         Assert.All(foreignKeys, fk => Assert.Equal(DeleteBehavior.Cascade, fk.DeleteBehavior));
+    }
+
+    //ერთ დღეს ერთი კვირის დღეების ბრძანება ამოქმედდება და მისი ნომერი არ მეორდება (AppMimosiGe#16)
+    [Theory]
+    [InlineData(nameof(WeekDaysOrder.EffectiveDate))]
+    [InlineData($"{nameof(WeekDaysOrder.NumberYear)},{nameof(WeekDaysOrder.Number)}")]
+    public void WeekDaysOrderIndexes_Always_AreUnique(string properties)
+    {
+        // Arrange
+        IModel model = CreateDesignTimeModel();
+
+        // Act
+        IIndex index = model.FindEntityType(typeof(WeekDaysOrder))!.GetIndexes()
+            .Single(i => string.Join(",", i.Properties.Select(p => p.Name)) == properties);
+
+        // Assert
+        Assert.True(index.IsUnique);
+    }
+
+    [Fact]
+    public void WeekDaysOrderNumbers_Always_HaveApplicationKeyAndConcurrencyToken()
+    {
+        // Arrange
+        IModel model = CreateDesignTimeModel();
+
+        // Act
+        IEntityType numbers = model.FindEntityType(typeof(WeekDaysOrderNumber))!;
+
+        // Assert
+        Assert.Equal(ValueGenerated.Never, numbers.FindPrimaryKey()!.Properties.Single().ValueGenerated);
+        Assert.True(numbers.FindProperty(nameof(WeekDaysOrderNumber.LastNumber))!.IsConcurrencyToken);
+    }
+
+    //დღეები ბრძანებასთან ერთად იშლება, კვირის დღე კი ბრძანებაზე ადრე არ იშლება
+    [Fact]
+    public void WeekDaysOrderDayForeignKeys_Always_CascadeOnlyFromOrder()
+    {
+        // Arrange
+        IModel model = CreateDesignTimeModel();
+
+        // Act
+        IForeignKey[] foreignKeys = [.. model.FindEntityType(typeof(WeekDaysOrderDay))!.GetForeignKeys()];
+
+        // Assert
+        Assert.Equal(2, foreignKeys.Length);
+        Assert.All(foreignKeys, fk => Assert.Equal(
+            fk.PrincipalEntityType.ClrType == typeof(WeekDaysOrder) ? DeleteBehavior.Cascade : DeleteBehavior.Restrict,
+            fk.DeleteBehavior));
+    }
+
+    //ნიშნების შემოღებამდე შეტანილი დღე ცენტრის დასვენებაა და არა ოფიციალური; ხელით მოხსნილი „ჩვენი“ false-ად ინახება
+    [Fact]
+    public void HolidayFlags_Always_DefaultToOwnAndNotOfficial()
+    {
+        // Arrange
+        IModel model = CreateDesignTimeModel();
+        IEntityType holiday = model.FindEntityType(typeof(Holiday))!;
+
+        // Act
+        IProperty isOwn = holiday.FindProperty(nameof(Holiday.IsOwn))!;
+
+        // Assert
+        Assert.True((bool)isOwn.GetDefaultValue()!);
+        Assert.True((bool)isOwn.Sentinel!);
+        Assert.False((bool)holiday.FindProperty(nameof(Holiday.IsOfficial))!.GetDefaultValue()!);
     }
 
     //sourceTable-იდან კასკადური გზებით ყოველი ცხრილი მაქსიმუმ ერთხელ მიიღწევა, sourceTable კი არცერთხელ (წრე)
