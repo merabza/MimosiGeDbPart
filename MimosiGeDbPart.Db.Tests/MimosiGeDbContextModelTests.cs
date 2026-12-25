@@ -27,9 +27,10 @@ public sealed class MimosiGeDbContextModelTests
         "GroupOrderStudents", "GroupOrderTeachers", "Groups", "GroupsByStudents", "GroupsByTeachers", "GroupSizes", "Holidays",
         "Humans", "Lessons", "LessonsByStudents", "LessonsCheckCreateErrorLogs", "LessonStartTimes", "LessonStatuses",
         "OperationMonths", "Payments", "Rooms", "RsCountries", "RsQuoteTypes", "SalaryHeaderOrders", "SalaryHeaders",
-        "SalaryLines", "SalaryLinesDetails", "SalaryOrderNumbers", "SalaryOrders", "SalaryParts", "SalaryPartTypes",
+        "SalaryLines", "SalaryLinesDetails", "SalaryOrderNumbers", "SalaryOrders", "SalaryOrderWeekDays",
+        "SalaryParts", "SalaryPartTypes",
         "StudentContractDetails", "StudentContracts", "StudentPayers", "StudentStatuses", "TeacherContracts", "TeacherSalarySchemes",
-        "WeekDays", "WeekDaysOrderDays", "WeekDaysOrderNumbers", "WeekDaysOrders", "WorkHourGroups", "WorkHours"
+        "WeekDays", "WorkHourGroups", "WorkHours"
     ];
 
     private static readonly string[] CarcassTableNames =
@@ -457,51 +458,20 @@ public sealed class MimosiGeDbContextModelTests
         Assert.All(foreignKeys, fk => Assert.Equal(DeleteBehavior.Cascade, fk.DeleteBehavior));
     }
 
-    //ერთ დღეს ერთი კვირის დღეების ბრძანება ამოქმედდება და მისი ნომერი არ მეორდება (AppMimosiGe#16)
-    [Theory]
-    [InlineData(nameof(WeekDaysOrder.EffectiveDate))]
-    [InlineData($"{nameof(WeekDaysOrder.NumberYear)},{nameof(WeekDaysOrder.Number)}")]
-    public void WeekDaysOrderIndexes_Always_AreUnique(string properties)
-    {
-        // Arrange
-        IModel model = CreateDesignTimeModel();
-
-        // Act
-        IIndex index = model.FindEntityType(typeof(WeekDaysOrder))!.GetIndexes()
-            .Single(i => string.Join(",", i.Properties.Select(p => p.Name)) == properties);
-
-        // Assert
-        Assert.True(index.IsUnique);
-    }
-
-    [Fact]
-    public void WeekDaysOrderNumbers_Always_HaveApplicationKeyAndConcurrencyToken()
-    {
-        // Arrange
-        IModel model = CreateDesignTimeModel();
-
-        // Act
-        IEntityType numbers = model.FindEntityType(typeof(WeekDaysOrderNumber))!;
-
-        // Assert
-        Assert.Equal(ValueGenerated.Never, numbers.FindPrimaryKey()!.Properties.Single().ValueGenerated);
-        Assert.True(numbers.FindProperty(nameof(WeekDaysOrderNumber.LastNumber))!.IsConcurrencyToken);
-    }
-
     //დღეები ბრძანებასთან ერთად იშლება, კვირის დღე კი ბრძანებაზე ადრე არ იშლება
     [Fact]
-    public void WeekDaysOrderDayForeignKeys_Always_CascadeOnlyFromOrder()
+    public void SalaryOrderWeekDayForeignKeys_Always_CascadeOnlyFromOrder()
     {
         // Arrange
         IModel model = CreateDesignTimeModel();
 
         // Act
-        IForeignKey[] foreignKeys = [.. model.FindEntityType(typeof(WeekDaysOrderDay))!.GetForeignKeys()];
+        IForeignKey[] foreignKeys = [.. model.FindEntityType(typeof(SalaryOrderWeekDay))!.GetForeignKeys()];
 
         // Assert
         Assert.Equal(2, foreignKeys.Length);
         Assert.All(foreignKeys, fk => Assert.Equal(
-            fk.PrincipalEntityType.ClrType == typeof(WeekDaysOrder) ? DeleteBehavior.Cascade : DeleteBehavior.Restrict,
+            fk.PrincipalEntityType.ClrType == typeof(SalaryOrder) ? DeleteBehavior.Cascade : DeleteBehavior.Restrict,
             fk.DeleteBehavior));
     }
 

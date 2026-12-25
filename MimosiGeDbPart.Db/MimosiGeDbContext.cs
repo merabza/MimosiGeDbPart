@@ -69,6 +69,7 @@ public sealed class MimosiGeDbContext : CarcassDbContext, IMimosiGeDbContext
     public DbSet<SalaryLine> SalaryLines { get; set; }
     public DbSet<SalaryLineDetail> SalaryLinesDetails { get; set; }
     public DbSet<SalaryOrderNumber> SalaryOrderNumbers { get; set; }
+    public DbSet<SalaryOrderWeekDay> SalaryOrderWeekDays { get; set; }
     public DbSet<SalaryOrder> SalaryOrders { get; set; }
     public DbSet<SalaryPartType> SalaryPartTypes { get; set; }
     public DbSet<SalaryPart> SalaryParts { get; set; }
@@ -80,9 +81,6 @@ public sealed class MimosiGeDbContext : CarcassDbContext, IMimosiGeDbContext
     public DbSet<TeacherSalaryScheme> TeacherSalarySchemes { get; set; }
     public DbSet<LessonStartTime> LessonStartTimes { get; set; }
     public DbSet<WeekDay> WeekDays { get; set; }
-    public DbSet<WeekDaysOrderDay> WeekDaysOrderDays { get; set; }
-    public DbSet<WeekDaysOrderNumber> WeekDaysOrderNumbers { get; set; }
-    public DbSet<WeekDaysOrder> WeekDaysOrders { get; set; }
     public DbSet<WorkHourGroup> WorkHourGroups { get; set; }
     public DbSet<WorkHour> WorkHours { get; set; }
 
