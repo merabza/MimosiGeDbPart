@@ -19,14 +19,15 @@ public sealed class MimosiGeDbContextModelTests
 
     //SCHEMA_MAPPING.md §2.3; BankTransactions და StudentPayers Access-ში არ იყო (TBC_INTEGRATION.md, D164, D169),
     //არც ბრძანებების ცხრილები GroupOrder* (GROUP_ORDERS.md §6), არც ხელფასის ბრძანებები და არასამუშაო დღეები (D223–D230),
-    //არც კვირის დღეების ბრძანებები (AppMimosiGe#16)
+    //არც კვირის დღეების ბრძანებები (AppMimosiGe#16), არც ხელფასის დარიცხვის რიცხვის ბრძანებები (AppMimosiGe#15)
     private static readonly string[] MimosiTableNames =
     [
         "AcademicYears", "BankAccounts", "BankTransactions", "Courses", "CrmAnswerTypes", "CrmCalls", "CrmCallTypes", "ErrorLogTexts",
         "GeoMonths", "GroupDayTimePlaces", "GroupOrderDayTimePlaces", "GroupOrderNumbers", "GroupOrders", "GroupOrdersMode",
         "GroupOrderStudents", "GroupOrderTeachers", "Groups", "GroupsByStudents", "GroupsByTeachers", "GroupSizes", "Holidays",
         "Humans", "Lessons", "LessonsByStudents", "LessonsCheckCreateErrorLogs", "LessonStartTimes", "LessonStatuses",
-        "OperationMonths", "Payments", "Rooms", "RsCountries", "RsQuoteTypes", "SalaryHeaderOrders", "SalaryHeaders",
+        "OperationMonths", "Payments", "Rooms", "RsCountries", "RsQuoteTypes", "SalaryDayOrders", "SalaryDayOrderWeekDays",
+        "SalaryHeaderOrders", "SalaryHeaders",
         "SalaryLines", "SalaryLinesDetails", "SalaryOrderNumbers", "SalaryOrders", "SalaryOrderWeekDays",
         "SalaryParts", "SalaryPartTypes",
         "StudentContractDetails", "StudentContracts", "StudentPayers", "StudentStatuses", "TeacherContracts", "TeacherSalarySchemes",

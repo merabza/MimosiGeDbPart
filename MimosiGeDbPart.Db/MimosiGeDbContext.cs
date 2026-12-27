@@ -64,6 +64,8 @@ public sealed class MimosiGeDbContext : CarcassDbContext, IMimosiGeDbContext
     public DbSet<Room> Rooms { get; set; }
     public DbSet<RsCountry> RsCountries { get; set; }
     public DbSet<RsQuoteType> RsQuoteTypes { get; set; }
+    public DbSet<SalaryDayOrder> SalaryDayOrders { get; set; }
+    public DbSet<SalaryDayOrderWeekDay> SalaryDayOrderWeekDays { get; set; }
     public DbSet<SalaryHeader> SalaryHeaders { get; set; }
     public DbSet<SalaryHeaderOrder> SalaryHeaderOrders { get; set; }
     public DbSet<SalaryLine> SalaryLines { get; set; }
