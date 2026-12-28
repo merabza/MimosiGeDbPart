@@ -27,6 +27,8 @@ public sealed record SalaryLineConfiguration : IEntityTypeConfiguration<SalaryLi
         entity.Property(e => e.SaIncomeTax).HasDefaultValue(0m).HasComment("საშემოსავლო").HasColumnType("money");
         entity.Property(e => e.SaIndividualIncomeTax).HasDefaultValue(0m).HasComment("ინდივიდუალური საშემოსავლო")
             .HasColumnType("money");
+        entity.Property(e => e.SaTaxFreeAmount).HasDefaultValue(0m)
+            .HasComment("დაუბეგრავი მინიმუმის ფარგლებში საშემოსავლოთი დაუბეგრავი თანხა").HasColumnType("money");
         entity.Property(e => e.SaMonthDate).HasComment("დარიცხვის თვე");
         entity.Property(e => e.SaNetAmountRound).HasDefaultValue(0m)
             .HasComment("მთლიანი ნამუშევარი დამრგვალებული 2 ლარზე").HasColumnType("money");
