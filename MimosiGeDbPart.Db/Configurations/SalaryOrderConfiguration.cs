@@ -10,7 +10,8 @@ public sealed class SalaryOrderConfiguration : IEntityTypeConfiguration<SalaryOr
     public void Configure(EntityTypeBuilder<SalaryOrder> builder)
     {
         builder.ToTable("SalaryOrders",
-            t => t.HasComment("ხელფასის ბრძანებები: ყოველთვიური ხელფასის დანიშვნა და დანიშნული ხელფასის მოხსნა"));
+            t => t.HasComment(
+                "ხელფასის ბრძანებები: ხელფასის დანიშვნა, დანიშნული ხელფასის მოხსნა და სწავლის საფასურის დაკავება"));
         builder.HasKey(e => e.Id);
 
         //ნომერი არასოდეს მეორდება (D226)
@@ -19,12 +20,13 @@ public sealed class SalaryOrderConfiguration : IEntityTypeConfiguration<SalaryOr
         builder.HasIndex(e => e.TeacherContractId);
 
         builder.Property(e => e.Id).HasComment("იდენტიფიკატორი");
-        builder.Property(e => e.OrderType).HasComment("ბრძანების სახე: 1 ხელფასის დანიშვნა, 2 ხელფასის მოხსნა");
+        builder.Property(e => e.OrderType).HasComment("ბრძანების სახე: 1 ხელფასის დანიშვნა, 2 ხელფასის მოხსნა, 3 სწავლის საფასურის დაკავება");
         builder.Property(e => e.NumberYear).HasComment("ნომრის წელი: გამოცემის წლის ბოლო ორი ციფრი");
         builder.Property(e => e.Number).HasComment("რიგითი ნომერი ნომრის წლის შიგნით");
         builder.Property(e => e.IssueDate).HasComment("გამოცემის თარიღი (პირველი შენახვის დღე)");
         builder.Property(e => e.OrderDate)
-            .HasComment("დანიშვნისას ამოქმედების თარიღი, მოხსნისას პირველი დღე ხელფასის გარეშე");
+            .HasComment(
+                "დანიშვნისას და სწავლის საფასურის დაკავებისას ამოქმედების თარიღი, მოხსნისას პირველი დღე ხელფასის გარეშე");
         builder.Property(e => e.TeacherContractId).HasComment("თანამშრომელი");
         builder.Property(e => e.AssignmentOrderId)
             .HasComment("მოხსნის ბრძანებაში: დანიშვნა, რომლის ხელფასიც იხსნება");
@@ -33,6 +35,11 @@ public sealed class SalaryOrderConfiguration : IEntityTypeConfiguration<SalaryOr
         builder.Property(e => e.Pension2).HasComment("საპენსიო 2% (დანიშვნა)");
         builder.Property(e => e.IncomeTax).HasComment("საშემოსავლო (დანიშვნა)");
         builder.Property(e => e.NetAmount).HasComment("ხელზე ასაღები (დანიშვნა)");
+        builder.Property(e => e.StudentContractId).HasComment("მოსწავლის კონტრაქტი (სწავლის საფასურის დაკავება)");
+        builder.Property(e => e.FundingPercent)
+            .HasComment("საფასურის რამდენ პროცენტს ფარავს ცენტრი, 0–100 (სწავლის საფასურის დაკავება)");
+        builder.Property(e => e.EndDate).HasComment(
+            "ბოლო მოქმედი დღე (სწავლის საფასურის დაკავება); ცარიელი: სასწავლო წლის ბოლომდე");
         builder.Property(e => e.OrganizationName).HasMaxLength(255)
             .HasComment("ორგანიზაცია (გამოცემისას კონფიგურაციიდან)");
         builder.Property(e => e.SignerTitle).HasMaxLength(255).HasComment("ხელმომწერის თანამდებობა");
@@ -48,6 +55,9 @@ public sealed class SalaryOrderConfiguration : IEntityTypeConfiguration<SalaryOr
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(d => d.SalaryPartType).WithMany().HasForeignKey(d => d.SalaryPartTypeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(d => d.StudentContract).WithMany().HasForeignKey(d => d.StudentContractId)
             .OnDelete(DeleteBehavior.Restrict);
 
         //ერთ დანიშვნას ერთი მოხსნა აქვს: ერთი-ერთზე კავშირის FK-ს EF უნიკალურ (ფილტრიან) ინდექსს უკეთებს

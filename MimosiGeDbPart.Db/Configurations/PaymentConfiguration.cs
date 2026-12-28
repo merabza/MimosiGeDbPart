@@ -22,11 +22,16 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(e => e.StudentContractId).HasComment("კონტრაქტი");
         builder.Property(e => e.BankTransactionId)
             .HasComment("ბანკის ჩარიცხვა, რომლის განაწილებაცაა გადახდა (ხელით შეყვანილს არ აქვს)");
+        builder.Property(e => e.SalaryHeaderId)
+            .HasComment("უწყისი, რომლის გამოთვლამაც გადახდა ხელფასიდან დააკავა (სხვა გადახდას არ აქვს)");
 
         builder.HasOne(d => d.BankAccount).WithMany(p => p.Payments).HasForeignKey(d => d.BankAccountId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(d => d.BankTransaction).WithMany(p => p.Payments).HasForeignKey(d => d.BankTransactionId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(d => d.SalaryHeader).WithMany().HasForeignKey(d => d.SalaryHeaderId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(d => d.StudentContract).WithMany(p => p.Payments).HasForeignKey(d => d.StudentContractId)
